@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a1324">
-<title>밀어내기 배틀 · 개인 점수전</title>
+<title>밀어내기 배틀 · 우리 반 순위전</title>
 <style>
 :root{color-scheme:dark;--bg:#0a1324;--panel:#131f34;--line:#2b3a52;--text:#f4f7ff;--muted:#acb9ce;--mint:#7cf0ce;--blue:#6ed9ff;--gold:#ffdc89;--red:#ff8c9e}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -30,14 +30,15 @@ label{font-weight:750;font-size:14px;display:block;margin-bottom:9px}.field-row{
 @media(max-width:390px){#controller{grid-template-columns:112px 1fr 112px}.stick-area{width:110px;height:110px}#pushBtn{width:98px;height:98px;font-size:17px}.stat{padding-inline:7px}.brand-mark{display:none}.actions{gap:5px}.stat-unit{display:none}.control-copy{font-size:9px}.control-copy b{font-size:11px}}
 @media(max-height:650px) and (orientation:landscape){#app{padding-top:7px;padding-bottom:5px;gap:6px}.topbar{min-height:36px}.topbar button{min-height:36px}.icon-btn{width:38px}.brand-sub{display:none}.hud .stat{padding-block:7px}.stat-value{font-size:21px}#playerName{font-size:16px;padding-top:3px}.stat-label{font-size:10px;margin-bottom:0}#controller{min-height:94px;grid-template-columns:140px 1fr 140px}.stick-area{height:88px;width:88px;box-shadow:inset 0 0 0 7px #142338,inset 0 0 0 8px #3c536a44}#stickKnob{width:38px;height:38px}#pushBtn{width:80px;height:80px;font-size:15px;border-width:3px;box-shadow:0 4px 0 #99485e}#pushBtn span{font-size:9px}.cool-meter{margin-top:6px;width:65px}.stage-hint{display:none}.stage-top{inset:8px 12px auto}#overlay{padding:16px;align-items:flex-start}.welcome{padding:23px}.home-grid{grid-template-columns:1.15fr 1fr;max-width:930px}.mini-arena{display:none}h1{font-size:34px}.intro{font-size:12px;margin:8px 0 14px}.rules{margin-top:13px}.home-tools{margin-top:10px}.board-card{padding:20px}.table-scroll{max-height:230px;min-height:140px}.dialog-card{padding:22px}.result-score{font-size:57px}.result-stats{margin:12px 0;padding:12px 0}.result-best{margin-bottom:12px}.dialog-card h2{font-size:23px}.dialog-card p{margin:8px 0 12px}.board-wide .table-scroll{max-height:45vh}}
 .personal-record{flex:1;display:grid;align-content:center;gap:12px;min-height:166px;padding:10px 0 16px}.record-player{margin:0;color:var(--mint);font-size:16px;font-weight:800;overflow-wrap:anywhere}.record-highlight{padding:18px;background:radial-gradient(ellipse at top right,#2c474a,#14263b 80%);border:1px solid #45626b;border-radius:18px}.record-label{display:block;color:#bacbdd;font-size:14px;font-weight:650;margin-bottom:6px}.record-highlight strong{color:var(--gold);font-size:clamp(44px,7vw,66px);line-height:1.1;letter-spacing:-2px;font-weight:900;font-variant-numeric:tabular-nums}.record-unit{color:var(--gold);font-size:16px;margin-left:6px}.record-detail{display:grid;grid-template-columns:1fr 1fr;gap:10px}.record-box{border:1px solid var(--line);border-radius:13px;background:#142238;padding:12px 14px}.record-box strong{font-size:23px;font-variant-numeric:tabular-nums}.record-status{line-height:1.65;margin:4px 0 0;color:#b6c7da;font-size:13px}.record-note{border-top:1px solid var(--line);padding-top:12px;margin:0;font-size:12px;color:#9eb3ca;line-height:1.7}@media(max-height:650px) and (orientation:landscape){.personal-record{min-height:125px;gap:8px;padding:4px 0 10px}.record-highlight{padding:11px 14px}.record-highlight strong{font-size:42px}.record-box{padding:8px 10px}.record-status{font-size:12px}.record-note{font-size:11px;padding-top:8px}}
+.my-score-strip{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 16px}.my-score-strip>div{background:#142238;border:1px solid #3c536b;border-radius:12px;padding:12px 14px}.my-score-strip span{display:block;font-size:12px;color:var(--muted);font-weight:650;margin-bottom:5px}.my-score-strip strong{font-size:25px;color:var(--gold);font-variant-numeric:tabular-nums}.my-score-strip>div+div strong{color:var(--mint)}.live-table{border-top:1px solid #3b4d66;padding-top:10px}.live-table td{font-size:14px;padding:13px 5px}.live-table th{font-size:11px}.status-line{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:13px}.live-status{display:inline-flex;align-items:center;gap:7px;color:#b0c0d3;font-size:12px;line-height:1.5}.live-status:before{content:"";width:7px;height:7px;flex:none;background:#8da2b8;border-radius:50%}.live-status[data-state=ready]:before{background:var(--mint);box-shadow:0 0 7px #7cf0ce88}.live-status[data-state=error]:before{background:var(--gold)}.refresh-btn{padding:0 10px;min-height:36px;font-size:12px}.sync-status{font-size:14px;font-weight:700;color:var(--mint);padding:10px;margin:0 0 14px;border-radius:11px;border:1px solid #365e5b;background:#7cf0ce0c;line-height:1.5}.sync-status[data-state=local],.sync-status[data-state=error],.sync-status[data-state=pending]{color:var(--gold);border-color:#806846;background:#ffdc8910}.board-wide .live-table{max-height:52vh}.board-wide .my-score-strip{margin-bottom:12px}@media(max-height:650px) and (orientation:landscape){.my-score-strip{margin-bottom:10px}.my-score-strip>div{padding:7px 10px}.my-score-strip strong{font-size:21px}.live-table td{padding:9px 5px}.board-wide .live-table{max-height:42vh}.sync-status{font-size:12px;margin-bottom:9px;padding:7px}}
 </style>
 </head>
 <body>
 <main id="app" inert>
   <header class="topbar">
-    <div class="brand"><span class="brand-mark" aria-hidden="true"></span><div><div class="brand-text">밀어내기 배틀</div><span class="brand-sub">SOLO SCORE CHALLENGE</span></div></div>
+    <div class="brand"><span class="brand-mark" aria-hidden="true"></span><div><div class="brand-text">밀어내기 배틀</div><span class="brand-sub">CLASS SCORE CHALLENGE</span></div></div>
     <nav class="actions" aria-label="게임 메뉴">
-      <button class="small-btn" id="recordBtn" type="button">내 기록</button>
+      <button class="small-btn" id="recordBtn" type="button">순위표</button>
       <button class="small-btn icon-btn" id="pauseBtn" type="button" aria-label="일시정지" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button>
       <button class="small-btn icon-btn" id="fullscreenBtn" type="button" aria-label="전체 화면"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m6 0h6v-6"/></svg></button>
     </nav>
@@ -65,12 +66,12 @@ label{font-weight:750;font-size:14px;display:block;margin-bottom:9px}.field-row{
     <section class="welcome">
       <p class="eyebrow">학기말 · 개인 점수전</p>
       <h1 id="homeTitle">끝까지 버티고,<br><em>시원하게 밀어!</em></h1>
-      <p class="intro">60초 동안 다섯 명의 봇과 겨루세요!<br>개인 최고 점수로 친구들과 경쟁해 보세요.</p>
+      <p class="intro">60초 동안 다섯 명의 봇과 겨루세요!<br>각자의 최고 점수가 공용 순위표에 자동 등록돼요.</p>
       <div class="mini-arena" aria-hidden="true"><span class="mini-label">READY TO PUSH?</span><span class="mini-ball a">⌣</span><span class="mini-arrow">→</span><span class="mini-ball b">⌣</span></div>
       <form id="startForm" novalidate>
-        <label for="nameInput">선수 이름 또는 닉네임</label>
-        <div class="field-row"><input id="nameInput" name="player" type="text" placeholder="예: 7번 또는 별명" maxlength="16" autocomplete="off" enterkeyhint="go" aria-describedby="nameHelp nameError"></div>
-        <p id="nameHelp" class="field-help">별명이나 출석번호만 입력해도 돼요. 같은 이름으로 도전하면 최고 점수를 갱신할 수 있어요.</p>
+        <label for="nameInput">경기에 사용할 닉네임</label>
+        <div class="field-row"><input id="nameInput" name="player" type="text" placeholder="예: 2반 7번, 민트" maxlength="16" autocomplete="off" enterkeyhint="go" aria-describedby="nameHelp nameError"></div>
+        <p id="nameHelp" class="field-help">실명이나 개인정보 대신 별명 또는 반+번호를 써 주세요. 같은 패드에서 같은 닉네임으로 재도전하면 최고 기록이 갱신돼요.</p>
         <p id="nameError" class="field-error" role="alert" hidden>이름을 입력해 주세요.</p>
         <button id="startBtn" class="primary" type="submit">도전 시작</button>
       </form>
@@ -82,14 +83,12 @@ label{font-weight:750;font-size:14px;display:block;margin-bottom:9px}.field-row{
       <p class="storage-warning" data-storage-warning hidden></p>
     </section>
     <section class="board-card" aria-labelledby="homeBoardTitle">
-      <div class="board-head"><h2 id="homeBoardTitle">나의 도전 기록</h2><span class="count-badge" data-record-count>0회 도전</span></div>
-      <div class="personal-record">
-        <p class="record-player" data-record-player>이름을 입력해 주세요</p>
-        <div class="record-highlight"><span class="record-label">개인 최고 점수</span><strong data-record-best>—</strong><span class="record-unit">점</span></div>
-        <div class="record-detail"><div class="record-box"><span class="record-label">최근 점수</span><strong data-record-last>—</strong><span class="stat-unit">점</span></div><div class="record-box"><span class="record-label">도전 횟수</span><strong data-record-plays>0</strong><span class="stat-unit">회</span></div></div>
-        <p class="record-status" data-record-status>이름을 입력하고 첫 도전을 시작해 보세요!</p>
-      </div>
-      <p class="record-note">이 패드에서 개인 기록을 확인할 수 있어요.<br>친구들과 각자의 최고 점수를 비교하며 경쟁하세요.</p>
+      <div class="board-head"><h2 id="homeBoardTitle">우리 반 실시간 순위표</h2><span class="count-badge" data-board-count>0명 참여</span></div>
+      <p class="board-caption">개인 최고 점수 기준 · 동점은 공동 순위</p>
+      <div class="my-score-strip"><div><span>내 최고 점수</span><strong data-record-best>—</strong></div><div><span>나의 전체 순위</span><strong data-record-rank>—</strong></div></div>
+      <div class="table-scroll live-table" data-shared-board><div class="empty-board">순위표를 연결하고 있어요.</div></div>
+      <div class="status-line"><span class="live-status" data-board-status data-state="loading">연결 중</span><button type="button" class="small-btn refresh-btn" data-refresh>새로고침</button></div>
+      <p class="record-note">같은 주소로 접속한 친구들의 닉네임과 최고 점수가 공유돼요.</p>
     </section>
   </div>
   <section id="resultPanel" class="dialog-card" hidden aria-labelledby="resultTitle">
@@ -98,11 +97,12 @@ label{font-weight:750;font-size:14px;display:block;margin-bottom:9px}.field-row{
     <div class="result-score"><strong id="resultScore">0</strong><span>점</span></div>
     <div class="result-stats"><div><b id="resultTime">0.0초</b>생존 시간</div><div><b id="resultKnocks">0명</b>직접 밀어내기</div><div><b id="resultHighest">0점</b>개인 최고</div></div>
     <p id="resultBreakdown" class="breakdown"></p><div id="resultBest" class="result-best"></div>
-    <div class="dialog-buttons"><button id="againBtn" class="primary" type="button">한 판 더 도전하기</button><button id="homeBtn" class="secondary" type="button">처음 화면으로</button><button id="resultRecordBtn" class="text-btn" type="button">내 기록 보기</button></div>
+    <p id="resultSync" class="sync-status" role="status">순위표에 등록하고 있어요.</p>
+    <div class="dialog-buttons"><button id="againBtn" class="primary" type="button">한 판 더 도전하기</button><button id="resultRecordBtn" class="secondary" type="button">전체 순위표 보기</button><button id="homeBtn" class="text-btn" type="button">처음 화면으로</button></div>
     <p class="storage-warning" data-storage-warning hidden></p>
   </section>
   <section id="pausePanel" class="dialog-card" hidden aria-labelledby="pauseTitle"><div class="dialog-icon" aria-hidden="true">Ⅱ</div><h2 id="pauseTitle">잠깐 쉬어 갈까요?</h2><p id="pauseReason">시간과 캐릭터가 모두 멈췄어요.</p><div class="dialog-buttons"><button id="resumeBtn" class="primary" type="button">계속하기 →</button><button id="leaveBtn" class="secondary" type="button">이번 판 그만하기</button></div><p class="paused-controls">계속하기를 누르면 3초 뒤 다시 시작해요.</p></section>
-  <section id="boardPanel" class="board-card board-wide" hidden aria-labelledby="boardTitle"><div class="board-head"><h2 id="boardTitle">나의 도전 기록</h2><span class="count-badge" data-record-count>0회 도전</span></div><div class="personal-record"><p class="record-player" data-record-player>이름을 입력해 주세요</p><div class="record-highlight"><span class="record-label">개인 최고 점수</span><strong data-record-best>—</strong><span class="record-unit">점</span></div><div class="record-detail"><div class="record-box"><span class="record-label">최근 점수</span><strong data-record-last>—</strong><span class="stat-unit">점</span></div><div class="record-box"><span class="record-label">도전 횟수</span><strong data-record-plays>0</strong><span class="stat-unit">회</span></div></div><p class="record-status" data-record-status></p></div><p class="record-note">친구들과 개인 최고 점수를 비교해 보세요!</p><button id="boardBackBtn" class="secondary back-btn" type="button">돌아가기</button><p class="storage-warning" data-storage-warning hidden></p></section>
+  <section id="boardPanel" class="board-card board-wide" hidden aria-labelledby="boardTitle"><div class="board-head"><h2 id="boardTitle">우리 반 실시간 순위표</h2><span class="count-badge" data-board-count>0명 참여</span></div><p class="board-caption">개인 최고 점수 기준 · 동점은 공동 순위</p><div class="my-score-strip"><div><span>내 최고 점수</span><strong data-record-best>—</strong></div><div><span>나의 전체 순위</span><strong data-record-rank>—</strong></div></div><div class="table-scroll live-table" data-shared-board><div class="empty-board">순위표를 연결하고 있어요.</div></div><div class="status-line"><span class="live-status" data-board-status data-state="loading">연결 중</span><button type="button" class="small-btn refresh-btn" data-refresh>새로고침</button></div><button id="boardBackBtn" class="secondary back-btn" type="button">돌아가기</button><p class="storage-warning" data-storage-warning hidden></p></section>
 </div>
 <div id="toast" role="status" hidden></div>
 <script>
@@ -113,7 +113,10 @@ label{font-weight:750;font-size:14px;display:block;margin-bottom:9px}.field-row{
   const app = $('app'), overlay = $('overlay'), input = $('nameInput');
   const panels = {home:$('homePanel'), result:$('resultPanel'), pause:$('pausePanel'), board:$('boardPanel')};
   const panelTitles = {home:'homeTitle', result:'resultTitle', pause:'pauseTitle', board:'boardTitle'};
-  const STORE = 'push-battle-personal-v1';
+  const API = 'https://class-push-scores-261207.fearlessash6.chatgpt.site/api/score';
+  const requestedBoard = new URLSearchParams(location.search).get('board') || 'classroom';
+  const CLASS_BOARD = /^[a-z0-9-]{1,40}$/.test(requestedBoard) ? requestedBoard : 'classroom';
+  const STORE = 'push-battle-shared-v2:' + CLASS_BOARD;
   const RULE = Object.freeze({seconds:60, knockout:20, champion:30, finish:20, cooldown:.7, hitWindow:3});
   // Fixed world coordinates keep movement and difficulty identical on every screen size.
   const WORLD = {width:760, height:640, cx:380, cy:320, radius:253};
@@ -124,11 +127,17 @@ label{font-weight:750;font-size:14px;display:block;margin-bottom:9px}.field-row{
   let last = 0, accumulator = 0, countdownLeft = 0, raf = 0, shake = 0;
   let width = 800, height = 500, scale = 1, offsetX = 0, offsetY = 0, dpr = 1;
   let board = [], storageWarning = '', toastTimer;
+  let sharedRows = [], sharedState = 'loading', sharedAt = 0, boardBusy = false;
+  let starting = false, rankedMatch = null, pending = [], syncing = false;
+  let resultState = 'idle', resultMessage = '', resultMatchId = '', resultPlayer = '';
+  const tokenCache = new Map();
   const joy = {id:null, x:0, y:0};
 
   function cleanName(value) {
-    return String(value || '').normalize('NFC').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g,'').replace(/\s+/g,' ').trim().slice(0,16);
+    return String(value || '').normalize('NFKC').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g,'').replace(/\s+/g,' ').trim().slice(0,16);
   }
+  function nameKey(value){return cleanName(value).toLocaleLowerCase('ko-KR');}
+  function validName(value){return value.length>=1&&value.length<=16&&/^[\p{L}\p{N}_ -]+$/u.test(value);}
   function showStorageWarning(message) {
     storageWarning = message;
     document.querySelectorAll('[data-storage-warning]').forEach(el => { el.textContent = message; el.hidden = !message; });
@@ -170,10 +179,127 @@ label{font-weight:750;font-size:14px;display:block;margin-bottom:9px}.field-row{
     }
   }
   function renderRecords() {
-    const name=panel==='home'?cleanName(input.value):currentName;
-    const record=board.find(r=>r.name===name);
-    const values={player:name||'이름을 입력해 주세요',best:record?record.best:'—',last:record?record.last:'—',plays:record?record.plays:0,count:(record?record.plays:0)+'회 도전',status:record?'한 번 더 도전해서 최고 기록을 갱신해 보세요!':name?'아직 기록이 없어요. 첫 도전을 시작해 보세요!':'이름을 입력하고 첫 도전을 시작해 보세요!'};
-    for(const [key,value] of Object.entries(values))document.querySelectorAll('[data-record-'+key+']').forEach(el=>el.textContent=String(value));
+    const name=panel==='home'?cleanName(input.value):currentName,key=nameKey(name);
+    const record=board.find(r=>nameKey(r.name)===key);
+    const remote=sharedRows.find(row=>nameKey(row.nickname)===key);
+    const best=Math.max(record?record.best:-1,remote?remote.best:-1);
+    const values={best:best>=0?best+'점':'—',rank:remote?remote.rank+'위':'—'};
+    for(const [field,value] of Object.entries(values))document.querySelectorAll('[data-record-'+field+']').forEach(el=>el.textContent=String(value));
+  }
+  function renderShared() {
+    const myKey=nameKey(panel==='home'?input.value:currentName);
+    document.querySelectorAll('[data-board-count]').forEach(el=>el.textContent=sharedRows.length+'명 참여');
+    document.querySelectorAll('[data-board-status]').forEach(el=>{
+      el.dataset.state=sharedState;
+      el.textContent=sharedState==='ready'?'자동 갱신 중 · 5초 간격':sharedState==='error'?(sharedRows.length?'연결 지연 · 마지막 기록':'순위표 연결 지연 · 다시 시도'):'연결 중';
+    });
+    document.querySelectorAll('[data-shared-board]').forEach(container=>{
+      const oldScroll=container.scrollTop;container.replaceChildren();
+      if(!sharedRows.length){
+        const empty=document.createElement('div');empty.className='empty-board';
+        const icon=document.createElement('span');icon.className='empty-icon';icon.textContent='✦';
+        empty.append(icon,document.createTextNode(sharedState==='ready'?'아직 등록된 점수가 없어요.':sharedState==='error'?'순위표에 연결하지 못했어요.':'순위표를 연결하고 있어요.'),document.createElement('br'),document.createTextNode(sharedState==='ready'?'첫 번째 기록에 도전해 보세요!':'잠시 후 다시 시도해 주세요.'));
+        container.append(empty);return;
+      }
+      const table=document.createElement('table'),caption=document.createElement('caption');caption.textContent='전체 참가자의 최고 점수와 도전 횟수';caption.hidden=true;table.append(caption);
+      const thead=document.createElement('thead'),head=document.createElement('tr');
+      ['순위','닉네임','최고 점수','도전'].forEach(value=>{const th=document.createElement('th');th.scope='col';th.textContent=value;head.append(th);});thead.append(head);table.append(thead);
+      const tbody=document.createElement('tbody');
+      sharedRows.forEach(row=>{
+        const tr=document.createElement('tr'),isMe=myKey&&nameKey(row.nickname)===myKey;
+        if(row.rank<=3)tr.classList.add('top-rank');if(isMe)tr.classList.add('current-row');
+        [row.rank+'위',row.nickname,row.best+'점',row.plays+'회'].forEach((value,i)=>{const td=document.createElement('td');td.textContent=String(value);if(i===1){td.className='name-cell';if(isMe){const tag=document.createElement('small');tag.textContent='나';td.append(tag);}}tr.append(td);});
+        tbody.append(tr);
+      });
+      table.append(tbody);container.append(table);container.scrollTop=oldScroll;
+    });
+    renderRecords();
+  }
+  function renderResultStatus(){
+    const el=$('resultSync');el.dataset.state=resultState;
+    if(resultState==='saved'){
+      const row=sharedRows.find(r=>nameKey(r.nickname)===nameKey(resultPlayer));
+      el.textContent=row?'공용 순위 '+row.rank+'위 · '+sharedRows.length+'명 참여':'공용 순위표에 기록이 등록됐어요!';
+    }else if(resultState==='pending')el.textContent=resultMessage||'공용 순위표에 기록을 등록하고 있어요.';
+    else if(resultState==='local'||resultState==='error')el.textContent=resultMessage||'이번 판은 개인 기록으로만 저장됐어요.';
+    else el.textContent='순위표에 등록하고 있어요.';
+  }
+  function acceptShared(payload){
+    if(!payload||!Array.isArray(payload.entries))throw new Error('순위표 응답 오류');
+    const updated=Number(payload.updatedAt)||0;
+    if(updated>=sharedAt){
+      sharedAt=updated;
+      sharedRows=payload.entries.filter(r=>r&&typeof r.nickname==='string'&&validName(cleanName(r.nickname))&&Number.isInteger(r.rank)&&r.rank>=1&&Number.isInteger(r.best)&&r.best>=0&&r.best<=190&&Number.isInteger(r.plays)&&r.plays>=1).slice(0,250);
+    }
+    sharedState='ready';renderShared();renderResultStatus();
+  }
+  async function requestScore(payload=null,token=''){
+    const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),8500);
+    try{
+      const url=API+'?board='+encodeURIComponent(CLASS_BOARD);
+      const opts=payload?{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify(payload)}:{method:'GET'};
+      const res=await fetch(url,{...opts,credentials:'omit',cache:'no-store',mode:'cors',signal:ctrl.signal});
+      let data;try{data=await res.json();}catch(_){data=null;}
+      if(!res.ok||!data||!data.ok){const error=new Error(data?.error||'순위표에 연결할 수 없어요.');error.status=res.status;error.code=data?.code;throw error;}
+      return data;
+    }finally{clearTimeout(timer);}
+  }
+  async function refreshShared(){
+    if(boardBusy)return;boardBusy=true;
+    try{acceptShared(await requestScore());}
+    catch(_){sharedState='error';renderShared();}
+    finally{boardBusy=false;}
+  }
+  function tokenFor(name){
+    const key=nameKey(name),storageKey=STORE+':token:'+key;
+    if(tokenCache.has(key))return tokenCache.get(key);
+    let token='';try{token=localStorage.getItem(storageKey)||'';}catch(_){}
+    if(!/^[0-9a-f]{64}$/.test(token)){
+      token=Array.from(crypto.getRandomValues(new Uint8Array(32)),byte=>byte.toString(16).padStart(2,'0')).join('');
+      try{localStorage.setItem(storageKey,token);}catch(_){}
+    }
+    tokenCache.set(key,token);return token;
+  }
+  function newMatchId(){
+    if(typeof crypto.randomUUID==='function')return crypto.randomUUID();
+    const b=crypto.getRandomValues(new Uint8Array(16));b[6]=(b[6]&15)|64;b[8]=(b[8]&63)|128;
+    const hex=Array.from(b,n=>n.toString(16).padStart(2,'0')).join('');
+    return hex.slice(0,8)+'-'+hex.slice(8,12)+'-'+hex.slice(12,16)+'-'+hex.slice(16,20)+'-'+hex.slice(20);
+  }
+  function readPending(){
+    try{const data=JSON.parse(localStorage.getItem(STORE+':pending')||'[]');if(Array.isArray(data))pending=data.filter(j=>j&&typeof j.token==='string'&&/^[0-9a-f]{64}$/.test(j.token)&&j.payload&&j.payload.board===CLASS_BOARD&&j.payload.action==='finish'&&typeof j.payload.matchId==='string').slice(0,30);}catch(_){}
+  }
+  function savePending(){
+    try{localStorage.setItem(STORE+':pending',JSON.stringify(pending));}catch(_){}
+  }
+  async function flushPending(){
+    if(syncing||!pending.length)return;syncing=true;
+    try{
+      let attempts=0;
+      while(pending.length&&attempts++<12){
+        const job=pending[0],id=job.payload.matchId;
+        try{
+          const data=await requestScore(job.payload,job.token);acceptShared(data);
+          pending=pending.filter(j=>j.payload.matchId!==id);savePending();
+          if(id===resultMatchId){resultState='saved';resultMessage='';renderResultStatus();}
+        }catch(error){
+          if(error.status>=400&&error.status<500&&error.status!==429){
+            pending=pending.filter(j=>j.payload.matchId!==id);savePending();
+            if(id===resultMatchId){resultState='error';resultMessage='공용 순위 등록에 실패했어요. 개인 점수는 남아 있어요.';renderResultStatus();}
+            continue;
+          }
+          if(id===resultMatchId){resultState='pending';resultMessage='연결이 복구되면 자동으로 등록할게요.';renderResultStatus();}
+          break;
+        }
+      }
+    }finally{syncing=false;}
+  }
+  function submitMatch(match,reason){
+    resultPlayer=currentName;resultMatchId=match?match.matchId:'';
+    if(!match){resultState='local';resultMessage='공용 순위 서버 연결이 되지 않아 이번 판은 개인 기록만 저장됐어요.';renderResultStatus();return;}
+    resultState='pending';resultMessage='공용 순위표에 기록을 등록하고 있어요.';renderResultStatus();
+    const payload={action:'finish',board:CLASS_BOARD,matchId:match.matchId,seconds:Math.floor(Math.min(elapsed,RULE.seconds)),knockouts,outcome:reason};
+    pending.push({token:match.token,payload});if(pending.length>30)pending=pending.slice(-30);savePending();flushPending();
   }
   function toast(message) {
     clearTimeout(toastTimer); $('toast').textContent=message; $('toast').hidden=false;
@@ -184,7 +310,7 @@ label{font-weight:750;font-size:14px;display:block;margin-bottom:9px}.field-row{
     for (const [name,el] of Object.entries(panels)) el.hidden = name !== next;
     overlay.hidden = false; overlay.setAttribute('aria-labelledby',panelTitles[next]); app.inert = true;
     overlay.scrollTop = 0;
-    if(next==='home'||next==='board')renderRecords();
+    if(next==='home'||next==='board'){renderShared();refreshShared();}
     const defaultFocus = {home:'startBtn', result:'againBtn', pause:'resumeBtn', board:'boardBackBtn'};
     requestAnimationFrame(() => { if (!overlay.hidden && panel===next) $(focusId || defaultFocus[next]).focus({preventScroll:true}); });
   }
@@ -242,10 +368,30 @@ label{font-weight:750;font-size:14px;display:block;margin-bottom:9px}.field-row{
     resetInput(); phase='countdown'; countdownLeft=3; $('countdown').hidden=false; $('countNumber').textContent='3';
     hidePanel(); updateHud(); schedule();
   }
-  function start() {
+  async function start() {
+    if(starting)return;
     const name=cleanName(input.value);
-    if(!name){$('nameError').hidden=false;input.setAttribute('aria-invalid','true');input.focus();return;}
+    if(!validName(name)){if(panel!=='home')goHome();$('nameError').textContent='별명은 한글·영문·숫자·공백 등으로 1~16자 입력해 주세요.';$('nameError').hidden=false;input.setAttribute('aria-invalid','true');input.focus();return;}
     currentName=name; input.value=name; input.removeAttribute('aria-invalid'); $('nameError').hidden=true;
+    starting=true;rankedMatch=null;
+    const buttons=[$('startBtn'),$('againBtn'),$('homeBtn'),$('resultRecordBtn')];
+    buttons.forEach(button=>button.disabled=true);input.disabled=true;
+    $('startBtn').textContent=$('againBtn').textContent='순위표 연결 중…';
+    let blocked='';
+    try{
+      const token=tokenFor(name),matchId=newMatchId();
+      const data=await requestScore({action:'start',board:CLASS_BOARD,nickname:name,matchId},token);
+      if(data.matchId!==matchId)throw new Error('경기 등록 응답 오류');
+      if(validName(cleanName(data.nickname)))currentName=cleanName(data.nickname);
+      input.value=currentName;rankedMatch={token,matchId};
+    }catch(error){
+      if(['name_taken','nickname','full','rate_limit'].includes(error.code))blocked=error.message;
+      else toast('공용 순위표에 연결하지 못해 이번 판은 개인 기록으로 진행해요.');
+    }finally{
+      starting=false;input.disabled=false;buttons.forEach(button=>button.disabled=false);
+      $('startBtn').textContent='도전 시작';$('againBtn').textContent='한 판 더 도전하기';
+    }
+    if(blocked){if(panel!=='home')goHome();$('nameError').textContent=blocked;$('nameError').hidden=false;input.setAttribute('aria-invalid','true');input.focus();return;}
     input.blur(); spawn(); beginCountdown();
   }
   function goHome(clearName=false) {
@@ -268,7 +414,7 @@ label{font-weight:750;font-size:14px;display:block;margin-bottom:9px}.field-row{
     if(phase!=='playing')return;
     bonus=reason==='champion'?RULE.champion:reason==='finish'?RULE.finish:0;
     phase='result';cancelAnimationFrame(raf);resetInput();updateHud();
-    const finalScore=score(), previous=board.find(r => r.name===currentName), previousBest=previous?previous.best:-1;
+    const finalScore=score(), previous=board.find(r => nameKey(r.name)===nameKey(currentName)), previousBest=previous?previous.best:-1;
     const record=previous || {name:currentName,best:0,last:0,plays:0,date:''};
     record.best=Math.max(record.best,finalScore); record.last=finalScore; record.plays+=1; record.date=new Date().toISOString();
     if(!previous)board.push(record);
@@ -284,6 +430,7 @@ label{font-weight:750;font-size:14px;display:block;margin-bottom:9px}.field-row{
     $('resultBreakdown').textContent=`생존 ${Math.floor(Math.min(elapsed,RULE.seconds))}점 + 밀어내기 ${knockouts*RULE.knockout}점 + ${bonusLabel} ${bonus}점`;
     $('resultBest').textContent=(finalScore>previousBest?'✦ 개인 최고 기록! · ':'개인 최고 · ')+record.best+'점';
     showPanel('result');
+    const completed=rankedMatch;rankedMatch=null;submitMatch(completed,reason);
   }
 
   function push(source) {
@@ -467,7 +614,7 @@ label{font-weight:750;font-size:14px;display:block;margin-bottom:9px}.field-row{
   }
   $('fullscreenBtn').addEventListener('click',fullscreen);$('homeFullscreenBtn').addEventListener('click',fullscreen);
   $('startForm').addEventListener('submit',event => {event.preventDefault();start();});
-  input.addEventListener('input',() => {$('nameError').hidden=true;input.removeAttribute('aria-invalid');renderRecords();});
+  input.addEventListener('input',() => {$('nameError').hidden=true;input.removeAttribute('aria-invalid');renderShared();});
   $('pauseBtn').addEventListener('click',() => pause());
   $('resumeBtn').addEventListener('click',beginCountdown);
   $('leaveBtn').addEventListener('click',() => {phase='playing';finish('fall');});
@@ -476,7 +623,11 @@ label{font-weight:750;font-size:14px;display:block;margin-bottom:9px}.field-row{
   $('recordBtn').addEventListener('click',() => openBoard());
   $('resultRecordBtn').addEventListener('click',() => openBoard('result'));
   $('boardBackBtn').addEventListener('click',() => showPanel(boardReturn));
-  readBoard();spawn(true);updateHud();resize();showPanel('home');
+  document.querySelectorAll('[data-refresh]').forEach(button=>button.addEventListener('click',()=>{refreshShared();flushPending();}));
+  addEventListener('online',()=>{refreshShared();flushPending();});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshShared();flushPending();}});
+  setInterval(()=>{if(document.hidden)return;if(['home','board','result'].includes(panel)){refreshShared();flushPending();}},5000);
+  readBoard();readPending();spawn(true);updateHud();resize();showPanel('home');flushPending();
 })();
 </script>
 </body>
