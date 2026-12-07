@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a1324">
+<title>밀어내기 배틀 · 개인 점수전</title>
+<style>
+:root{color-scheme:dark;--bg:#0a1324;--panel:#131f34;--line:#2b3a52;--text:#f4f7ff;--muted:#acb9ce;--mint:#7cf0ce;--blue:#6ed9ff;--gold:#ffdc89;--red:#ff8c9e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+button,input{font:inherit}button{cursor:pointer;color:inherit;touch-action:manipulation}button:disabled{cursor:default;opacity:.45}button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:4px}button{min-height:46px}
+button svg{width:20px;height:20px;flex:none}button:active:not(:disabled){transform:translateY(1px)}
+#app{height:100%;height:100dvh;max-width:1440px;margin:auto;display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));gap:10px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none;min-height:46px}.brand{display:flex;align-items:center;gap:10px}.brand-mark{position:relative;width:32px;height:32px;border:2px solid var(--mint);border-radius:50%}.brand-mark:after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:var(--blue);top:5px;left:19px;border:3px solid var(--bg)}.brand-text{font-weight:850;letter-spacing:-.5px;font-size:19px}.brand-sub{font-size:11px;color:var(--mint);letter-spacing:1px;display:block;margin-top:1px}.actions{display:flex;gap:7px}.small-btn{display:inline-flex;gap:7px;align-items:center;justify-content:center;background:#162239;border:1px solid var(--line);border-radius:12px;padding:0 14px;font-size:14px;font-weight:650}.icon-btn{width:46px;padding:0}
+.hud{display:grid;grid-template-columns:minmax(120px,1fr) repeat(3,minmax(80px,.7fr));border:1px solid var(--line);background:linear-gradient(110deg,#17293b,#142037);border-radius:18px;overflow:hidden;flex:none}.stat{padding:11px 20px;min-width:0;position:relative}.stat+.stat:before{content:"";position:absolute;left:0;top:20%;height:60%;border-left:1px solid #ffffff12}.stat-label{font-size:12px;color:var(--muted);display:block;margin-bottom:3px}.stat-value{font-size:27px;font-weight:850;letter-spacing:-.5px;line-height:1.2;font-variant-numeric:tabular-nums}.stat-unit{font-size:13px;font-weight:550;margin-left:4px;color:var(--muted)}#playerName{font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;padding-top:6px;color:var(--mint)}#score{color:var(--gold)}.time-track{height:3px;position:absolute;bottom:0;left:0;right:0;background:#ffffff0a}#timeBar{height:100%;width:100%;background:var(--mint);transform-origin:left center;transition:background .2s}
+#stage{position:relative;flex:1;min-height:70px;overflow:hidden;border:1px solid #26344c;border-radius:22px;background:radial-gradient(ellipse at 50% 40%,#1c3147 0,#0f1c30 65%);touch-action:none;user-select:none;-webkit-user-select:none}
+#game{display:block;width:100%;height:100%;touch-action:none}.stage-top{position:absolute;inset:14px 18px auto;display:flex;justify-content:space-between;gap:10px;font-size:11px;font-weight:750;letter-spacing:1.2px;color:#aac3d8;pointer-events:none}.stage-tag{display:flex;align-items:center;gap:7px}.stage-dot{height:6px;width:6px;background:var(--mint);border-radius:50%;box-shadow:0 0 10px #7cf0ce88}.stage-hint{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);font-size:11px;white-space:nowrap;color:#9bafc8;pointer-events:none}#countdown{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#08122360;pointer-events:none}#countNumber{font-size:clamp(64px,13vh,120px);font-weight:900;line-height:1.1;color:var(--mint);text-shadow:0 0 50px #7cf0ce66}#countdown p{font-size:15px;color:#d7e8ef;font-weight:650}
+#controller{display:grid;grid-template-columns:170px minmax(130px,1fr) 170px;align-items:center;justify-items:center;flex:none;min-height:128px;max-width:850px;width:100%;margin:auto;gap:16px;user-select:none;-webkit-user-select:none;touch-action:none}.stick-area{position:relative;width:126px;height:126px;border-radius:50%;touch-action:none;outline-offset:3px;background:radial-gradient(circle,#263d51,#15283b 72%);border:1px solid #3c536a;box-shadow:inset 0 0 0 10px #142338,inset 0 0 0 11px #3c536a44}.stick-cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:44px;color:#ffffff14;font-weight:200}#stickKnob{position:absolute;left:50%;top:50%;width:49px;height:49px;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 35% 25%,#c1fff0,var(--mint) 60%,#4eb899);border:2px solid #caffed;box-shadow:0 4px 14px #0006;pointer-events:none}.control-copy{text-align:center;color:var(--muted);font-size:12px;line-height:1.7}.control-copy b{display:block;color:#e5edf9;font-size:14px;letter-spacing:1px}.control-copy .key-hint{font-size:11px;color:#7d94af}.push-wrap{text-align:center}#pushBtn{width:112px;height:112px;border-radius:50%;border:5px solid #ffb4bf33;background:radial-gradient(circle at 35% 20%,#ffadc0,#f27892 65%,#d75d7a);box-shadow:0 6px 0 #99485e,0 9px 22px #e36a8529;color:#2f1423;font-weight:900;font-size:19px;position:relative;overflow:hidden;touch-action:none}#pushBtn span{display:block;font-size:11px;font-weight:700;margin-top:2px}#pushBtn.cool{background:#304056;border-color:#4e6079;color:#bccbe0;box-shadow:0 5px 0 #202e42}#pushBtn:active:not(:disabled){transform:translateY(4px);box-shadow:0 2px 0 #99485e}.cool-meter{height:4px;width:82px;background:#ffffff14;border-radius:4px;margin:11px auto 0;overflow:hidden}#coolBar{height:100%;width:100%;background:var(--red);transform-origin:left}
+#overlay{position:fixed;inset:0;z-index:10;overflow:auto;overscroll-behavior:contain;padding:max(24px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));background:radial-gradient(ellipse at 15% 10%,#164237b8,transparent 58%),radial-gradient(ellipse at 100% 100%,#273664aa,transparent 54%),#07101eeb;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(12px)}
+.home-grid{width:min(1040px,100%);display:grid;grid-template-columns:1.22fr 1fr;gap:18px;align-items:stretch;margin:auto}.welcome,.board-card,.dialog-card{border:1px solid #35465e;background:linear-gradient(145deg,#1a2c40f5,#101c30f5);border-radius:24px;box-shadow:0 24px 90px #0004}.welcome{padding:32px;position:relative;overflow:hidden}.eyebrow{display:inline-flex;gap:7px;align-items:center;font-size:11px;font-weight:800;letter-spacing:1.4px;color:var(--mint);margin:0 0 14px}.eyebrow:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--mint)}h1{margin:0;letter-spacing:-2px;font-size:clamp(36px,4vw,50px);line-height:1.12;font-weight:900}h1 em{color:var(--mint);font-style:normal}p{line-height:1.65}.intro{color:var(--muted);font-size:14px;margin:14px 0 20px}.mini-arena{position:relative;width:100%;height:104px;margin:8px 0 18px;overflow:hidden;border-radius:14px;border:1px solid #3a52653b;background:radial-gradient(ellipse,#2a4856,#162a3b 70%)}.mini-arena:before{content:"";position:absolute;width:240px;height:148px;border-radius:50%;left:50%;top:22px;transform:translateX(-50%);border:1px solid #7cf0ce66;box-shadow:0 0 0 8px #7cf0ce06}.mini-ball{position:absolute;width:38px;height:38px;border-radius:50%;top:37px;border:2px solid #ffffffb0;box-shadow:0 5px 14px #0005;font-size:19px;text-align:center;line-height:30px;color:#123642;font-weight:700}.mini-ball.a{left:calc(50% - 60px);background:var(--mint);transform:rotate(-12deg)}.mini-ball.b{left:calc(50% + 22px);background:#ffa2ba;transform:rotate(18deg)}.mini-arrow{position:absolute;top:41px;left:calc(50% - 12px);color:#fff;font-weight:900;font-size:22px}.mini-label{position:absolute;font-size:9px;letter-spacing:2px;left:16px;top:12px;color:#9ab6c5}
+label{font-weight:750;font-size:14px;display:block;margin-bottom:9px}.field-row{display:flex;gap:8px}input{min-width:0;width:100%;height:54px;background:#0b1729;color:var(--text);border:1px solid #526b83;border-radius:12px;padding:0 15px;font-size:18px;outline:none}input::placeholder{color:#7890ab;font-size:15px}input[aria-invalid=true]{border-color:var(--red)}.field-help{font-size:11px;color:#a9bad0;margin:7px 0 16px}.field-error{font-size:12px;color:var(--red);margin:8px 0}
+.primary{width:100%;min-height:54px;border:0;border-radius:13px;background:var(--mint);color:#0d302e;font-weight:850;font-size:17px;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 4px 16px #7cf0ce12}.primary .arrow{font-size:22px}.secondary{width:100%;min-height:48px;border:1px solid #40546e;border-radius:12px;background:#1a2a41;font-weight:700;font-size:14px}.rules{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:18px 0 0;padding:0;list-style:none}.rules li{font-size:11px;color:#aebed1;line-height:1.6}.rules b{color:var(--gold);font-weight:750}.home-tools{display:flex;align-items:center;gap:10px;margin-top:18px;font-size:11px;color:#91a6bc}.home-tools button{margin-left:auto;min-height:36px;font-size:12px;padding:0 10px;border-radius:8px}
+.board-card{display:flex;flex-direction:column;min-height:0;padding:24px}.board-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:15px}.board-head h2{margin:0;font-size:19px;letter-spacing:-.5px}.count-badge{border:1px solid #4b5c70;background:#26374c;border-radius:7px;font-size:11px;font-weight:700;padding:3px 7px;color:#c8d7e6}.board-caption{font-size:11px;color:#93a9c1;margin:0 0 12px;line-height:1.65}.table-scroll{flex:1;overflow:auto;max-height:330px;min-height:180px;scrollbar-width:thin;scrollbar-color:#405571 transparent}table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:13px}th{font-size:10px;letter-spacing:.5px;font-weight:650;color:#8da3bc;border-bottom:1px solid #3b4d66;padding:0 4px 10px;text-align:left}th:first-child{width:40px;text-align:center}th:nth-child(3){width:70px;text-align:right}th:last-child{width:44px;text-align:right}td{padding:14px 4px;border-bottom:1px solid #ffffff0b;overflow-wrap:anywhere}td:first-child{text-align:center;font-weight:850;color:#9bb0c6}td:nth-child(3){text-align:right;font-variant-numeric:tabular-nums;color:var(--gold);font-weight:800}td:last-child{text-align:right;font-size:11px;color:#90a7bf}.top-rank td:first-child{color:var(--gold)}.current-row{background:#7cf0ce0d}.name-cell{font-weight:700}.name-cell small{font-size:10px;color:var(--mint);margin-left:5px}.empty-board{text-align:center;padding:54px 10px;color:#98afc6;font-size:12px;line-height:1.9}.empty-icon{display:block;color:var(--gold);font-size:28px;margin-bottom:10px}.board-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:18px}.text-btn{border:0;background:transparent;color:#bdd0e4;font-size:11px;min-height:40px;padding:0 4px;text-decoration:underline;text-underline-offset:4px}.text-btn.danger{color:#d895a2}.storage-note{font-size:10px;line-height:1.7;color:#8ea6bf;margin:9px 0 0}.storage-warning{font-size:12px;color:var(--gold);line-height:1.6;padding:10px 12px;border:1px solid #bfa16c66;border-radius:10px;background:#67502926;margin:12px 0 0}
+.dialog-card{width:min(500px,100%);padding:30px;text-align:center;margin:auto}.dialog-card h2{font-size:28px;margin:6px 0 12px;letter-spacing:-1px}.dialog-card p{font-size:14px;color:var(--muted);margin:10px 0 18px}.dialog-icon{font-size:30px;margin-bottom:8px}.result-name{color:var(--mint)!important;font-size:18px!important;font-weight:750;overflow-wrap:anywhere}.result-score{font-size:74px;line-height:1.1;letter-spacing:-3px;font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums}.result-score span{font-size:20px;letter-spacing:0;margin-left:5px}.result-stats{display:flex;justify-content:center;gap:16px;margin:18px 0;padding:16px 0;border-block:1px solid var(--line);font-size:12px;color:#a9bcd0}.result-stats b{display:block;font-size:20px;color:#edf5ff;margin-bottom:5px}.breakdown{font-size:11px!important;line-height:1.8!important;margin:12px 0!important}.result-best{display:inline-block;border:1px solid #7cf0ce44;border-radius:999px;padding:5px 12px;font-size:12px;color:var(--mint);margin:2px 0 18px}.dialog-buttons{display:grid;gap:9px}.paused-controls{font-size:12px;color:#91a7c1;margin:15px 0}.board-wide{width:min(620px,100%);margin:auto}.board-wide .table-scroll{max-height:52vh}.back-btn{margin-top:16px}.confirm-copy{color:#d5dfeb!important}.red-btn{background:#f58b9e;color:#3f1724;box-shadow:none}#toast{position:fixed;z-index:40;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);padding:12px 20px;border:1px solid #52687e;border-radius:12px;background:#1a2b42;box-shadow:0 6px 24px #0005;font-size:13px;line-height:1.5;text-align:center;pointer-events:none}
+@media(min-width:1400px){#app{padding-inline:32px}}
+@media(max-width:800px){.welcome{padding:25px}.board-card{padding:22px}.home-grid{gap:12px}.stat{padding:10px 14px}}
+@media(max-width:720px){#overlay{padding:18px}.home-grid{grid-template-columns:1fr;max-width:510px}.welcome{padding:24px}.board-card{padding:22px}.mini-arena{height:82px;margin-bottom:16px}.mini-ball{top:28px}.mini-arrow{top:32px}.mini-arena:before{top:12px}h1{font-size:39px}.intro{margin:10px 0 16px}.table-scroll{min-height:110px;max-height:240px}.rules{margin-top:14px}.home-tools{margin-top:14px}.brand-sub{display:none}#app{padding-inline:10px;gap:8px}.stat{padding:10px 10px}.stat-value{font-size:23px}#playerName{font-size:16px}.hud{grid-template-columns:minmax(100px,1.25fr) repeat(3,minmax(55px,.7fr));border-radius:15px}.stat-label{font-size:10px}.stat-unit{font-size:11px;margin-left:2px}.small-btn{padding:0 10px}.icon-btn{width:44px;padding:0}.brand-text{font-size:16px}#controller{grid-template-columns:130px 1fr 130px;gap:5px;min-height:130px}.control-copy{font-size:10px}.control-copy b{font-size:12px}.control-copy .key-hint{display:none}.stage-top{inset:12px 12px auto;font-size:9px}.stage-hint{font-size:10px}#stage{border-radius:18px}.dialog-card{padding:25px}.board-wide{padding:22px}}
+@media(max-width:390px){#controller{grid-template-columns:112px 1fr 112px}.stick-area{width:110px;height:110px}#pushBtn{width:98px;height:98px;font-size:17px}.stat{padding-inline:7px}.brand-mark{display:none}.actions{gap:5px}.stat-unit{display:none}.control-copy{font-size:9px}.control-copy b{font-size:11px}}
+@media(max-height:650px) and (orientation:landscape){#app{padding-top:7px;padding-bottom:5px;gap:6px}.topbar{min-height:36px}.topbar button{min-height:36px}.icon-btn{width:38px}.brand-sub{display:none}.hud .stat{padding-block:7px}.stat-value{font-size:21px}#playerName{font-size:16px;padding-top:3px}.stat-label{font-size:10px;margin-bottom:0}#controller{min-height:94px;grid-template-columns:140px 1fr 140px}.stick-area{height:88px;width:88px;box-shadow:inset 0 0 0 7px #142338,inset 0 0 0 8px #3c536a44}#stickKnob{width:38px;height:38px}#pushBtn{width:80px;height:80px;font-size:15px;border-width:3px;box-shadow:0 4px 0 #99485e}#pushBtn span{font-size:9px}.cool-meter{margin-top:6px;width:65px}.stage-hint{display:none}.stage-top{inset:8px 12px auto}#overlay{padding:16px;align-items:flex-start}.welcome{padding:23px}.home-grid{grid-template-columns:1.15fr 1fr;max-width:930px}.mini-arena{display:none}h1{font-size:34px}.intro{font-size:12px;margin:8px 0 14px}.rules{margin-top:13px}.home-tools{margin-top:10px}.board-card{padding:20px}.table-scroll{max-height:230px;min-height:140px}.dialog-card{padding:22px}.result-score{font-size:57px}.result-stats{margin:12px 0;padding:12px 0}.result-best{margin-bottom:12px}.dialog-card h2{font-size:23px}.dialog-card p{margin:8px 0 12px}.board-wide .table-scroll{max-height:45vh}}
+.personal-record{flex:1;display:grid;align-content:center;gap:12px;min-height:166px;padding:10px 0 16px}.record-player{margin:0;color:var(--mint);font-size:16px;font-weight:800;overflow-wrap:anywhere}.record-highlight{padding:18px;background:radial-gradient(ellipse at top right,#2c474a,#14263b 80%);border:1px solid #45626b;border-radius:18px}.record-label{display:block;color:#bacbdd;font-size:14px;font-weight:650;margin-bottom:6px}.record-highlight strong{color:var(--gold);font-size:clamp(44px,7vw,66px);line-height:1.1;letter-spacing:-2px;font-weight:900;font-variant-numeric:tabular-nums}.record-unit{color:var(--gold);font-size:16px;margin-left:6px}.record-detail{display:grid;grid-template-columns:1fr 1fr;gap:10px}.record-box{border:1px solid var(--line);border-radius:13px;background:#142238;padding:12px 14px}.record-box strong{font-size:23px;font-variant-numeric:tabular-nums}.record-status{line-height:1.65;margin:4px 0 0;color:#b6c7da;font-size:13px}.record-note{border-top:1px solid var(--line);padding-top:12px;margin:0;font-size:12px;color:#9eb3ca;line-height:1.7}@media(max-height:650px) and (orientation:landscape){.personal-record{min-height:125px;gap:8px;padding:4px 0 10px}.record-highlight{padding:11px 14px}.record-highlight strong{font-size:42px}.record-box{padding:8px 10px}.record-status{font-size:12px}.record-note{font-size:11px;padding-top:8px}}
+</style>
+</head>
+<body>
+<main id="app" inert>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"></span><div><div class="brand-text">밀어내기 배틀</div><span class="brand-sub">SOLO SCORE CHALLENGE</span></div></div>
+    <nav class="actions" aria-label="게임 메뉴">
+      <button class="small-btn" id="recordBtn" type="button">내 기록</button>
+      <button class="small-btn icon-btn" id="pauseBtn" type="button" aria-label="일시정지" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button>
+      <button class="small-btn icon-btn" id="fullscreenBtn" type="button" aria-label="전체 화면"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m6 0h6v-6"/></svg></button>
+    </nav>
+  </header>
+  <section class="hud" aria-label="현재 경기 정보">
+    <div class="stat"><span class="stat-label">지금 도전하는 선수</span><strong id="playerName" class="stat-value">이름을 입력해 주세요</strong></div>
+    <div class="stat"><span class="stat-label">내 점수</span><strong id="score" class="stat-value">0</strong><span class="stat-unit">점</span></div>
+    <div class="stat"><span class="stat-label">남은 시간</span><strong id="time" class="stat-value">60</strong><span class="stat-unit">초</span><div class="time-track"><div id="timeBar"></div></div></div>
+    <div class="stat"><span class="stat-label">남은 상대</span><strong id="alive" class="stat-value">5</strong><span class="stat-unit">명</span></div>
+  </section>
+  <section id="stage" aria-label="밀어내기 경기장">
+    <canvas id="game" aria-label="하늘색 캐릭터가 내 선수입니다. 왼쪽 조이스틱이나 방향키로 이동하고 밀치기 버튼이나 스페이스 키로 공격하세요."></canvas>
+    <div class="stage-top" aria-hidden="true"><span class="stage-tag"><i class="stage-dot"></i> BATTLE ARENA</span><span>나 vs 봇 5명</span></div>
+    <div class="stage-hint">하늘색이 내 선수 · 경기장 밖으로 나가면 탈락!</div>
+    <div id="countdown" hidden><strong id="countNumber">3</strong><p>왼손은 이동, 오른손은 밀치기!</p></div>
+  </section>
+  <section id="controller" aria-label="터치 조작">
+    <div id="stickZone" class="stick-area" role="group" aria-label="이동 조이스틱: 누른 채 원하는 방향으로 움직이세요"><span class="stick-cross" aria-hidden="true">+</span><div id="stickKnob"></div></div>
+    <div class="control-copy"><b>이동 ↔ 밀치기</b>두 손으로 함께 조작하세요<span class="key-hint"><br>PC: 방향키 / WASD + 스페이스</span></div>
+    <div class="push-wrap"><button id="pushBtn" type="button" disabled>밀치기<span id="pushLabel">PUSH!</span></button><div class="cool-meter"><div id="coolBar"></div></div></div>
+  </section>
+</main>
+<div id="overlay" role="dialog" aria-modal="true" aria-labelledby="homeTitle">
+  <div id="homePanel" class="home-grid">
+    <section class="welcome">
+      <p class="eyebrow">학기말 · 개인 점수전</p>
+      <h1 id="homeTitle">끝까지 버티고,<br><em>시원하게 밀어!</em></h1>
+      <p class="intro">60초 동안 다섯 명의 봇과 겨루세요!<br>개인 최고 점수로 친구들과 경쟁해 보세요.</p>
+      <div class="mini-arena" aria-hidden="true"><span class="mini-label">READY TO PUSH?</span><span class="mini-ball a">⌣</span><span class="mini-arrow">→</span><span class="mini-ball b">⌣</span></div>
+      <form id="startForm" novalidate>
+        <label for="nameInput">선수 이름 또는 닉네임</label>
+        <div class="field-row"><input id="nameInput" name="player" type="text" placeholder="예: 7번 또는 별명" maxlength="16" autocomplete="off" enterkeyhint="go" aria-describedby="nameHelp nameError"></div>
+        <p id="nameHelp" class="field-help">별명이나 출석번호만 입력해도 돼요. 같은 이름으로 도전하면 최고 점수를 갱신할 수 있어요.</p>
+        <p id="nameError" class="field-error" role="alert" hidden>이름을 입력해 주세요.</p>
+        <button id="startBtn" class="primary" type="submit">도전 시작</button>
+      </form>
+      <ul class="rules" aria-label="점수 규칙">
+        <li>생존 <b>1초마다 +1점</b></li><li>직접 밀어낸 상대 <b>+20점</b></li>
+        <li>최후의 1인 <b>+30점</b></li><li>60초 완주 <b>+20점</b></li>
+      </ul>
+      <div class="home-tools"><span>가로·세로 화면 모두 가능</span><button id="homeFullscreenBtn" class="small-btn" type="button">전체 화면 ↗</button></div>
+      <p class="storage-warning" data-storage-warning hidden></p>
+    </section>
+    <section class="board-card" aria-labelledby="homeBoardTitle">
+      <div class="board-head"><h2 id="homeBoardTitle">나의 도전 기록</h2><span class="count-badge" data-record-count>0회 도전</span></div>
+      <div class="personal-record">
+        <p class="record-player" data-record-player>이름을 입력해 주세요</p>
+        <div class="record-highlight"><span class="record-label">개인 최고 점수</span><strong data-record-best>—</strong><span class="record-unit">점</span></div>
+        <div class="record-detail"><div class="record-box"><span class="record-label">최근 점수</span><strong data-record-last>—</strong><span class="stat-unit">점</span></div><div class="record-box"><span class="record-label">도전 횟수</span><strong data-record-plays>0</strong><span class="stat-unit">회</span></div></div>
+        <p class="record-status" data-record-status>이름을 입력하고 첫 도전을 시작해 보세요!</p>
+      </div>
+      <p class="record-note">이 패드에서 개인 기록을 확인할 수 있어요.<br>친구들과 각자의 최고 점수를 비교하며 경쟁하세요.</p>
+    </section>
+  </div>
+  <section id="resultPanel" class="dialog-card" hidden aria-labelledby="resultTitle">
+    <div id="resultIcon" class="dialog-icon" aria-hidden="true">✦</div>
+    <h2 id="resultTitle">도전 완료!</h2><p id="resultName" class="result-name"></p>
+    <div class="result-score"><strong id="resultScore">0</strong><span>점</span></div>
+    <div class="result-stats"><div><b id="resultTime">0.0초</b>생존 시간</div><div><b id="resultKnocks">0명</b>직접 밀어내기</div><div><b id="resultHighest">0점</b>개인 최고</div></div>
+    <p id="resultBreakdown" class="breakdown"></p><div id="resultBest" class="result-best"></div>
+    <div class="dialog-buttons"><button id="againBtn" class="primary" type="button">한 판 더 도전하기</button><button id="homeBtn" class="secondary" type="button">처음 화면으로</button><button id="resultRecordBtn" class="text-btn" type="button">내 기록 보기</button></div>
+    <p class="storage-warning" data-storage-warning hidden></p>
+  </section>
+  <section id="pausePanel" class="dialog-card" hidden aria-labelledby="pauseTitle"><div class="dialog-icon" aria-hidden="true">Ⅱ</div><h2 id="pauseTitle">잠깐 쉬어 갈까요?</h2><p id="pauseReason">시간과 캐릭터가 모두 멈췄어요.</p><div class="dialog-buttons"><button id="resumeBtn" class="primary" type="button">계속하기 →</button><button id="leaveBtn" class="secondary" type="button">이번 판 그만하기</button></div><p class="paused-controls">계속하기를 누르면 3초 뒤 다시 시작해요.</p></section>
+  <section id="boardPanel" class="board-card board-wide" hidden aria-labelledby="boardTitle"><div class="board-head"><h2 id="boardTitle">나의 도전 기록</h2><span class="count-badge" data-record-count>0회 도전</span></div><div class="personal-record"><p class="record-player" data-record-player>이름을 입력해 주세요</p><div class="record-highlight"><span class="record-label">개인 최고 점수</span><strong data-record-best>—</strong><span class="record-unit">점</span></div><div class="record-detail"><div class="record-box"><span class="record-label">최근 점수</span><strong data-record-last>—</strong><span class="stat-unit">점</span></div><div class="record-box"><span class="record-label">도전 횟수</span><strong data-record-plays>0</strong><span class="stat-unit">회</span></div></div><p class="record-status" data-record-status></p></div><p class="record-note">친구들과 개인 최고 점수를 비교해 보세요!</p><button id="boardBackBtn" class="secondary back-btn" type="button">돌아가기</button><p class="storage-warning" data-storage-warning hidden></p></section>
+</div>
+<div id="toast" role="status" hidden></div>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const canvas = $('game'), ctx = canvas.getContext('2d');
+  const app = $('app'), overlay = $('overlay'), input = $('nameInput');
+  const panels = {home:$('homePanel'), result:$('resultPanel'), pause:$('pausePanel'), board:$('boardPanel')};
+  const panelTitles = {home:'homeTitle', result:'resultTitle', pause:'pauseTitle', board:'boardTitle'};
+  const STORE = 'push-battle-personal-v1';
+  const RULE = Object.freeze({seconds:60, knockout:20, champion:30, finish:20, cooldown:.7, hitWindow:3});
+  // Fixed world coordinates keep movement and difficulty identical on every screen size.
+  const WORLD = {width:760, height:640, cx:380, cy:320, radius:253};
+  const COLORS = ['#70dcff','#ffa0ba','#ffdc89','#a7e8a1','#c7acff','#ffb27e'];
+  let phase = 'home', panel = 'home', boardReturn = 'home';
+  let entities = [], particles = [], floats = [], keys = new Set();
+  let elapsed = 0, knockouts = 0, bonus = 0, cooldown = 0, currentName = '';
+  let last = 0, accumulator = 0, countdownLeft = 0, raf = 0, shake = 0;
+  let width = 800, height = 500, scale = 1, offsetX = 0, offsetY = 0, dpr = 1;
+  let board = [], storageWarning = '', toastTimer;
+  const joy = {id:null, x:0, y:0};
+
+  function cleanName(value) {
+    return String(value || '').normalize('NFC').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g,'').replace(/\s+/g,' ').trim().slice(0,16);
+  }
+  function showStorageWarning(message) {
+    storageWarning = message;
+    document.querySelectorAll('[data-storage-warning]').forEach(el => { el.textContent = message; el.hidden = !message; });
+  }
+  function readBoard() {
+    try {
+      const raw = localStorage.getItem(STORE);
+      if (raw) {
+        const data = JSON.parse(raw);
+        if (data.version !== 1 || !Array.isArray(data.records)) throw new Error('invalid records');
+        const unique = new Map();
+        for (const item of data.records) {
+          if (!item || typeof item.name !== 'string' || !Number.isFinite(item.best) || item.best < 0 || item.best > 200) continue;
+          const name = cleanName(item.name);
+          if (!name) continue;
+          const best = Math.floor(item.best);
+          const lastScore = Number.isFinite(item.last) && item.last >= 0 && item.last <= best ? Math.floor(item.last) : best;
+          const record = {name, best, last:lastScore, plays:Math.max(1,Math.floor(Number(item.plays)||1)), date:typeof item.date==='string'?item.date:''};
+          const prev = unique.get(name);
+          if (!prev || record.best > prev.best) unique.set(name,record);
+        }
+        board = [...unique.values()];
+        if(typeof data.lastName==='string'){currentName=cleanName(data.lastName);input.value=currentName;}
+      }
+      const probe = STORE + '-probe';
+      localStorage.setItem(probe,'1'); localStorage.removeItem(probe);
+    } catch (_) {
+      showStorageWarning('기록을 불러오거나 저장할 수 없는 환경이에요. 화면을 닫으면 기록이 사라질 수 있으니 최고 점수를 캡처해 주세요.');
+    }
+  }
+  function saveBoard() {
+    try {
+      localStorage.setItem(STORE, JSON.stringify({version:1, records:board, lastName:currentName}));
+      showStorageWarning('');
+      return true;
+    } catch (_) {
+      showStorageWarning('자동 저장에 실패했어요. 화면을 닫기 전에 최고 점수를 캡처해 주세요.');
+      return false;
+    }
+  }
+  function renderRecords() {
+    const name=panel==='home'?cleanName(input.value):currentName;
+    const record=board.find(r=>r.name===name);
+    const values={player:name||'이름을 입력해 주세요',best:record?record.best:'—',last:record?record.last:'—',plays:record?record.plays:0,count:(record?record.plays:0)+'회 도전',status:record?'한 번 더 도전해서 최고 기록을 갱신해 보세요!':name?'아직 기록이 없어요. 첫 도전을 시작해 보세요!':'이름을 입력하고 첫 도전을 시작해 보세요!'};
+    for(const [key,value] of Object.entries(values))document.querySelectorAll('[data-record-'+key+']').forEach(el=>el.textContent=String(value));
+  }
+  function toast(message) {
+    clearTimeout(toastTimer); $('toast').textContent=message; $('toast').hidden=false;
+    toastTimer=setTimeout(() => $('toast').hidden=true,3500);
+  }
+  function showPanel(next, focusId) {
+    panel = next; resetInput();
+    for (const [name,el] of Object.entries(panels)) el.hidden = name !== next;
+    overlay.hidden = false; overlay.setAttribute('aria-labelledby',panelTitles[next]); app.inert = true;
+    overlay.scrollTop = 0;
+    if(next==='home'||next==='board')renderRecords();
+    const defaultFocus = {home:'startBtn', result:'againBtn', pause:'resumeBtn', board:'boardBackBtn'};
+    requestAnimationFrame(() => { if (!overlay.hidden && panel===next) $(focusId || defaultFocus[next]).focus({preventScroll:true}); });
+  }
+  function hidePanel() { overlay.hidden=true; app.inert=false; panel=null; if(document.activeElement instanceof HTMLElement) document.activeElement.blur(); }
+  // Keep keyboard focus in the open dialog, while allowing text entry and scrolling.
+  overlay.addEventListener('keydown',event => {
+    if (event.key !== 'Tab') return;
+    const visible = [...panels[panel].querySelectorAll('button:not(:disabled), input')].filter(el => !el.closest('[hidden]'));
+    const first=visible[0], end=visible[visible.length-1];
+    if(event.shiftKey && document.activeElement===first){event.preventDefault();end.focus();}
+    else if(!event.shiftKey && document.activeElement===end){event.preventDefault();first.focus();}
+  });
+
+  function resize() {
+    const rect=canvas.getBoundingClientRect();
+    width=Math.max(1,rect.width); height=Math.max(1,rect.height); dpr=Math.min(devicePixelRatio||1,2);
+    canvas.width=Math.round(width*dpr); canvas.height=Math.round(height*dpr);
+    scale=Math.min(width/WORLD.width,height/WORLD.height);
+    offsetX=(width-WORLD.width*scale)/2; offsetY=(height-WORLD.height*scale)/2;
+    draw();
+  }
+  function arenaRadius() {return WORLD.radius*(1-.34*Math.min(elapsed/RULE.seconds,1));}
+  function score() {return Math.floor(Math.min(elapsed,RULE.seconds))+knockouts*RULE.knockout+bonus;}
+  function resetInput() {
+    const id=joy.id; joy.id=null; joy.x=joy.y=0; keys.clear();
+    if(id!==null && $('stickZone').hasPointerCapture(id)) $('stickZone').releasePointerCapture(id);
+    $('stickKnob').style.transform='translate(-50%,-50%)';
+  }
+  function updateHud() {
+    $('playerName').textContent=currentName || '이름을 입력해 주세요';
+    $('score').textContent=score();
+    const remaining=Math.max(0,Math.ceil(RULE.seconds-elapsed));
+    $('time').textContent=remaining; $('time').style.color=remaining<=10?'var(--red)':'';
+    $('timeBar').style.transform=`scaleX(${Math.max(0,1-elapsed/RULE.seconds)})`;
+    $('timeBar').style.background=remaining<=10?'var(--red)':'var(--mint)';
+    $('alive').textContent=entities.filter(e => e.alive && !e.player).length;
+    const cooling=cooldown>.001;
+    $('pushBtn').classList.toggle('cool',cooling);
+    $('pushLabel').textContent=cooling?cooldown.toFixed(1)+'초':'PUSH!';
+    $('coolBar').style.transform=`scaleX(${1-cooldown/RULE.cooldown})`;
+    $('pushBtn').disabled=phase!=='playing';
+    $('pauseBtn').disabled=!['playing','countdown'].includes(phase);
+  }
+  function spawn(preview=false) {
+    elapsed=0; knockouts=0; bonus=0; cooldown=0; shake=0; particles=[]; floats=[]; entities=[];
+    resetInput();
+    for(let i=0;i<6;i++) {
+      const angle=-Math.PI/2 + Math.PI*2*i/6;
+      entities.push({id:i, player:i===0, name:i===0?(currentName || '나'):'BOT '+i, x:WORLD.cx+Math.cos(angle)*132, y:WORLD.cy+Math.sin(angle)*132, vx:0, vy:0, r:18, color:COLORS[i], alive:true, aiTimer:0, aiAngle:angle+Math.PI, attackWait:1+Math.random(), lastHit:null, hitAt:-99});
+    }
+    if(!preview) updateHud();
+  }
+  function schedule() {cancelAnimationFrame(raf); last=performance.now(); accumulator=0; raf=requestAnimationFrame(loop);}
+  function beginCountdown() {
+    resetInput(); phase='countdown'; countdownLeft=3; $('countdown').hidden=false; $('countNumber').textContent='3';
+    hidePanel(); updateHud(); schedule();
+  }
+  function start() {
+    const name=cleanName(input.value);
+    if(!name){$('nameError').hidden=false;input.setAttribute('aria-invalid','true');input.focus();return;}
+    currentName=name; input.value=name; input.removeAttribute('aria-invalid'); $('nameError').hidden=true;
+    input.blur(); spawn(); beginCountdown();
+  }
+  function goHome(clearName=false) {
+    phase='home'; cancelAnimationFrame(raf); $('countdown').hidden=true;
+    if(clearName){input.value=''; currentName='';}
+    $('nameError').hidden=true;input.removeAttribute('aria-invalid');
+    spawn(true); updateHud(); draw(); showPanel('home');
+  }
+  function pause(reason) {
+    if(!['playing','countdown'].includes(phase))return;
+    phase='paused';cancelAnimationFrame(raf);$('countdown').hidden=true;resetInput();updateHud();draw();
+    $('pauseReason').textContent=reason || '시간과 캐릭터가 모두 멈췄어요.';showPanel('pause');
+  }
+  function openBoard(from) {
+    if(['playing','countdown'].includes(phase)) pause();
+    boardReturn=from || (phase==='paused'?'pause':phase==='result'?'result':'home');
+    showPanel('board');
+  }
+  function finish(reason) {
+    if(phase!=='playing')return;
+    bonus=reason==='champion'?RULE.champion:reason==='finish'?RULE.finish:0;
+    phase='result';cancelAnimationFrame(raf);resetInput();updateHud();
+    const finalScore=score(), previous=board.find(r => r.name===currentName), previousBest=previous?previous.best:-1;
+    const record=previous || {name:currentName,best:0,last:0,plays:0,date:''};
+    record.best=Math.max(record.best,finalScore); record.last=finalScore; record.plays+=1; record.date=new Date().toISOString();
+    if(!previous)board.push(record);
+    saveBoard();renderRecords();
+    $('resultTitle').textContent=reason==='champion'?'최후의 1인!':reason==='finish'?'60초 완주!':'도전 완료!';
+    $('resultIcon').textContent=reason==='champion'?'🏆':reason==='finish'?'✦':'↗';
+    $('resultName').textContent=currentName;
+    $('resultScore').textContent=finalScore;
+    $('resultTime').textContent=Math.min(elapsed,RULE.seconds).toFixed(1)+'초';
+    $('resultKnocks').textContent=knockouts+'명';
+    $('resultHighest').textContent=record.best+'점';
+    const bonusLabel=reason==='champion'?'최후의 1인':reason==='finish'?'완주':'보너스';
+    $('resultBreakdown').textContent=`생존 ${Math.floor(Math.min(elapsed,RULE.seconds))}점 + 밀어내기 ${knockouts*RULE.knockout}점 + ${bonusLabel} ${bonus}점`;
+    $('resultBest').textContent=(finalScore>previousBest?'✦ 개인 최고 기록! · ':'개인 최고 · ')+record.best+'점';
+    showPanel('result');
+  }
+
+  function push(source) {
+    const isPlayer=source.player;
+    if(isPlayer && (phase!=='playing' || cooldown>0))return;
+    if(!source.alive)return;
+    if(isPlayer){cooldown=RULE.cooldown;shake=3;}
+    particles.push({type:'ring',x:source.x,y:source.y,life:.3,maxLife:.3,color:isPlayer?COLORS[0]:source.color});
+    for(const target of entities) {
+      if(target===source || !target.alive)continue;
+      let dx=target.x-source.x,dy=target.y-source.y,d=Math.hypot(dx,dy);
+      const reach=isPlayer?110:77;
+      if(d>=reach)continue;
+      if(d<.01){dx=1;dy=0;d=1;}
+      const force=(1-d/reach)*(isPlayer?440:230)+(isPlayer?220:130);
+      target.vx+=dx/d*force;target.vy+=dy/d*force;target.lastHit=source.id;target.hitAt=elapsed;
+    }
+  }
+  function doPush() {if(entities[0]){push(entities[0]);updateHud();}}
+  function burst(entity) {
+    for(let i=0;i<14;i++)particles.push({type:'dot',x:entity.x,y:entity.y,vx:(Math.random()-.5)*240,vy:(Math.random()-.5)*240,r:2+Math.random()*4,life:.55,maxLife:.55,color:entity.color});
+  }
+  function step(dt) {
+    elapsed=Math.min(RULE.seconds,elapsed+dt);cooldown=Math.max(0,cooldown-dt);
+    const player=entities[0];
+    let ix=joy.x,iy=joy.y;
+    if(keys.has('arrowleft')||keys.has('a'))ix-=1;if(keys.has('arrowright')||keys.has('d'))ix+=1;
+    if(keys.has('arrowup')||keys.has('w'))iy-=1;if(keys.has('arrowdown')||keys.has('s'))iy+=1;
+    const magnitude=Math.max(1,Math.hypot(ix,iy));
+    player.vx+=ix/magnitude*760*dt;player.vy+=iy/magnitude*760*dt;
+    const radius=arenaRadius();
+    for(const bot of entities.slice(1)) {
+      if(!bot.alive)continue;
+      bot.aiTimer-=dt;bot.attackWait-=dt;
+      const livingTargets=entities.filter(e => e.alive && e!==bot);
+      if(bot.aiTimer<=0 && livingTargets.length){
+        const target=livingTargets[Math.floor(Math.random()*livingTargets.length)];
+        bot.aiAngle=Math.atan2(target.y-bot.y,target.x-bot.x)+(Math.random()-.5)*.65;bot.aiTimer=.35+Math.random()*.5;
+      }
+      const dx=bot.x-WORLD.cx,dy=bot.y-WORLD.cy,d=Math.hypot(dx,dy);
+      let ax=Math.cos(bot.aiAngle)*480,ay=Math.sin(bot.aiAngle)*480;
+      if(d>radius*.72){const edge=Math.min(1.5,(d/radius-.72)*5);ax-=dx/(d||1)*760*edge;ay-=dy/(d||1)*760*edge;}
+      bot.vx+=ax*dt;bot.vy+=ay*dt;
+      if(bot.attackWait<=0 && livingTargets.some(e => Math.hypot(e.x-bot.x,e.y-bot.y)<67)){push(bot);bot.attackWait=1.1+Math.random()*.8;}
+    }
+    for(const entity of entities) {
+      if(!entity.alive)continue;
+      const damping=Math.exp(-2.9*dt);entity.vx*=damping;entity.vy*=damping;
+      const speed=Math.hypot(entity.vx,entity.vy),limit=520;
+      if(speed>limit){entity.vx*=limit/speed;entity.vy*=limit/speed;}
+      entity.x+=entity.vx*dt;entity.y+=entity.vy*dt;
+    }
+    for(let i=0;i<entities.length;i++)for(let j=i+1;j<entities.length;j++) {
+      const a=entities[i],b=entities[j];if(!a.alive||!b.alive)continue;
+      let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);const min=a.r+b.r;
+      if(d>=min)continue;
+      if(d<.001){dx=1;dy=0;d=1;}
+      const nx=dx/d,ny=dy/d,overlap=min-d;
+      a.x-=nx*overlap*.5;a.y-=ny*overlap*.5;b.x+=nx*overlap*.5;b.y+=ny*overlap*.5;
+      const approachA=a.vx*nx+a.vy*ny,approachB=-(b.vx*nx+b.vy*ny);
+      const relative=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;
+      if(relative<0){
+        const impulse=-relative*.82;
+        a.vx-=nx*impulse;a.vy-=ny*impulse;b.vx+=nx*impulse;b.vy+=ny*impulse;
+        if(approachA>70 && approachA>approachB){b.lastHit=a.id;b.hitAt=elapsed;}
+        else if(approachB>70 && approachB>approachA){a.lastHit=b.id;a.hitAt=elapsed;}
+      }
+    }
+    // Resolve all falls in the same physics tick before recording the final score.
+    const fallen=entities.filter(e => e.alive && Math.hypot(e.x-WORLD.cx,e.y-WORLD.cy)>radius+e.r*.55);
+    for(const entity of fallen){
+      entity.alive=false;burst(entity);
+      if(!entity.player && entity.lastHit===0 && elapsed-entity.hitAt<=RULE.hitWindow){
+        knockouts++;floats.push({x:entity.x,y:entity.y,text:'+20',life:1});
+      }
+    }
+    for(const particle of particles){particle.life-=dt;if(particle.type==='dot'){particle.x+=particle.vx*dt;particle.y+=particle.vy*dt;}}
+    particles=particles.filter(p => p.life>0);
+    floats.forEach(f => {f.life-=dt;f.y-=27*dt;});floats=floats.filter(f => f.life>0);
+    if(!player.alive){finish('fall');return;}
+    if(!entities.some(e => e.alive && !e.player)){finish('champion');return;}
+    if(elapsed>=RULE.seconds){finish('finish');return;}
+  }
+  function draw() {
+    if(!ctx)return;
+    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);ctx.save();
+    ctx.translate(offsetX,offsetY);ctx.scale(scale,scale);
+    if(shake>.1){ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake*=.85;}
+    const r=arenaRadius(),cx=WORLD.cx,cy=WORLD.cy,danger=elapsed>=50;
+    const glow=ctx.createRadialGradient(cx,cy,r*.7,cx,cy,r+38);glow.addColorStop(0,'#7cf0ce00');glow.addColorStop(.78,danger?'#ff8c9e14':'#7cf0ce09');glow.addColorStop(1,'#7cf0ce00');
+    ctx.fillStyle=glow;ctx.beginPath();ctx.arc(cx,cy,r+38,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#08142177';ctx.beginPath();ctx.ellipse(cx,cy+r*.8,r*.92,r*.22,0,0,Math.PI*2);ctx.fill();
+    ctx.save();ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.clip();
+    const gradient=ctx.createRadialGradient(cx-40,cy-80,10,cx,cy,r);gradient.addColorStop(0,'#2e5260');gradient.addColorStop(1,'#1b3648');ctx.fillStyle=gradient;ctx.fillRect(cx-r,cy-r,r*2,r*2);
+    ctx.strokeStyle='#bcefe512';ctx.lineWidth=1;
+    for(let v=-300;v<=300;v+=38){ctx.beginPath();ctx.moveTo(cx+v,cy-300);ctx.lineTo(cx+v,cy+300);ctx.stroke();ctx.beginPath();ctx.moveTo(cx-300,cy+v);ctx.lineTo(cx+300,cy+v);ctx.stroke();}
+    ctx.strokeStyle='#b4e9e518';ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,cy,55,0,Math.PI*2);ctx.stroke();
+    ctx.fillStyle='#bcefe51c';ctx.font='800 16px system-ui';ctx.textAlign='center';ctx.fillText('PUSH',cx,cy+6);ctx.restore();
+    ctx.strokeStyle=danger?'#ff8c9e':'#81d7c9';ctx.lineWidth=3;ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.stroke();
+    ctx.setLineDash([5,13]);ctx.strokeStyle=danger?'#ff8c9e88':'#89ccca66';ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,cy,r+10,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+    for(const entity of entities) {
+      if(!entity.alive)continue;
+      ctx.save();ctx.translate(entity.x,entity.y);
+      if(entity.player){ctx.strokeStyle='#70dcff55';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,25,0,Math.PI*2);ctx.stroke();}
+      ctx.fillStyle='#0004';ctx.beginPath();ctx.ellipse(2,13,19,8,0,0,Math.PI*2);ctx.fill();
+      const ball=ctx.createRadialGradient(-6,-8,2,0,0,23);ball.addColorStop(0,'#fff');ball.addColorStop(.2,entity.color);ball.addColorStop(1,entity.color);
+      ctx.fillStyle=ball;ctx.beginPath();ctx.arc(0,0,entity.r,0,Math.PI*2);ctx.fill();ctx.lineWidth=entity.player?3:1.5;ctx.strokeStyle=entity.player?'#edfbff':'#ffffffaa';ctx.stroke();
+      ctx.fillStyle='#163043';ctx.beginPath();ctx.arc(-5,-3,2,0,Math.PI*2);ctx.arc(5,-3,2,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#163043';ctx.lineWidth=1.8;ctx.beginPath();ctx.arc(0,2,5,.12*Math.PI,.88*Math.PI);ctx.stroke();
+      ctx.font=entity.player?'800 13px system-ui':'600 10px system-ui';ctx.textAlign='center';
+      const label=entity.name, labelWidth=Math.min(210,ctx.measureText(label).width+18);
+      ctx.fillStyle=entity.player?'#071321dd':'#07132177';ctx.beginPath();ctx.roundRect(-labelWidth/2,-45,labelWidth,20,6);ctx.fill();
+      ctx.fillStyle=entity.player?'#c4f2ff':'#e0e5f0';ctx.fillText(label,0,-31,196);
+      if(entity.player){ctx.fillStyle='#b9eeff';ctx.beginPath();ctx.moveTo(-4,-23);ctx.lineTo(4,-23);ctx.lineTo(0,-18);ctx.fill();}
+      ctx.restore();
+    }
+    for(const p of particles){
+      ctx.globalAlpha=Math.max(0,p.life/p.maxLife);ctx.strokeStyle=p.color;ctx.fillStyle=p.color;
+      if(p.type==='ring'){ctx.lineWidth=4;ctx.beginPath();ctx.arc(p.x,p.y,20+(1-p.life/p.maxLife)*92,0,Math.PI*2);ctx.stroke();}
+      else{ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();}
+    }
+    ctx.globalAlpha=1;
+    for(const f of floats){ctx.globalAlpha=Math.min(1,f.life*2);ctx.fillStyle='#ffdc89';ctx.font='900 24px system-ui';ctx.textAlign='center';ctx.fillText(f.text,f.x,f.y);}
+    ctx.globalAlpha=1;ctx.restore();
+  }
+  function loop(now) {
+    const dt=Math.max(0,Math.min((now-last)/1000,.1));last=now;
+    if(phase==='countdown'){
+      countdownLeft-=dt;$('countNumber').textContent=String(Math.max(1,Math.ceil(countdownLeft)));
+      if(countdownLeft<=0){phase='playing';$('countdown').hidden=true;accumulator=0;}
+    } else if(phase==='playing') {
+      accumulator+=dt;const tick=1/120;
+      while(accumulator>=tick && phase==='playing'){step(tick);accumulator-=tick;}
+    } else return;
+    updateHud();draw();
+    if(['playing','countdown'].includes(phase))raf=requestAnimationFrame(loop);
+  }
+
+  function setJoy(event) {
+    const rect=$('stickZone').getBoundingClientRect(),max=rect.width*.29;
+    let dx=event.clientX-(rect.left+rect.width/2),dy=event.clientY-(rect.top+rect.height/2);
+    const distance=Math.hypot(dx,dy);
+    if(distance>max){dx=dx/distance*max;dy=dy/distance*max;}
+    joy.x=dx/max;joy.y=dy/max;
+    $('stickKnob').style.transform=`translate(-50%,-50%) translate(${dx}px,${dy}px)`;
+  }
+  $('stickZone').addEventListener('pointerdown',event => {
+    if(!['playing','countdown'].includes(phase)||joy.id!==null)return;
+    if(event.pointerType==='mouse'&&event.button!==0)return;
+    event.preventDefault();joy.id=event.pointerId;$('stickZone').setPointerCapture(event.pointerId);setJoy(event);
+  });
+  $('stickZone').addEventListener('pointermove',event => {if(event.pointerId===joy.id){event.preventDefault();setJoy(event);}});
+  function releaseJoy(event) {
+    if(event.pointerId!==joy.id)return;joy.id=null;joy.x=joy.y=0;$('stickKnob').style.transform='translate(-50%,-50%)';
+  }
+  for(const type of ['pointerup','pointercancel','lostpointercapture'])$('stickZone').addEventListener(type,releaseJoy);
+  $('pushBtn').addEventListener('pointerdown',event => {if(event.pointerType==='mouse'&&event.button!==0)return;event.preventDefault();doPush();});
+  $('pushBtn').addEventListener('click',event => {if(event.detail===0)doPush();});
+  addEventListener('keydown',event => {
+    const key=event.key.toLowerCase();
+    if(!overlay.hidden)return;
+    if(key==='escape' || key==='p'){event.preventDefault();pause();return;}
+    if(['arrowleft','arrowright','arrowup','arrowdown','w','a','s','d',' '].includes(key)){
+      event.preventDefault();keys.add(key);if(key===' '&&!event.repeat)doPush();
+    }
+  });
+  addEventListener('keyup',event => keys.delete(event.key.toLowerCase()));
+  addEventListener('blur',() => pause('화면을 벗어나 자동으로 멈췄어요. 준비되면 계속해 주세요.'));
+  document.addEventListener('visibilitychange',() => {if(document.hidden)pause('화면을 벗어나 자동으로 멈췄어요. 준비되면 계속해 주세요.');});
+  addEventListener('orientationchange',() => pause('화면 방향이 바뀌어 잠시 멈췄어요. 편한 자세로 다시 시작하세요.'));
+  addEventListener('pagehide',resetInput);
+  document.addEventListener('contextmenu',event => {if(event.target.closest('#stage,#controller'))event.preventDefault();});
+  new ResizeObserver(resize).observe($('stage'));
+  if(window.visualViewport)window.visualViewport.addEventListener('resize',() => {if(!overlay.hidden)overlay.scrollTop=Math.max(0,overlay.scrollTop);});
+
+  async function fullscreen() {
+    try{
+      if(document.fullscreenElement){await document.exitFullscreen();return;}
+      if(!document.documentElement.requestFullscreen){toast('이 브라우저는 전체 화면 버튼을 지원하지 않아요. 브라우저의 전체 화면 기능을 이용해 주세요.');return;}
+      await document.documentElement.requestFullscreen();
+    }catch(_){toast('전체 화면을 열지 못했어요. 현재 화면에서도 바로 게임할 수 있어요.');}
+  }
+  $('fullscreenBtn').addEventListener('click',fullscreen);$('homeFullscreenBtn').addEventListener('click',fullscreen);
+  $('startForm').addEventListener('submit',event => {event.preventDefault();start();});
+  input.addEventListener('input',() => {$('nameError').hidden=true;input.removeAttribute('aria-invalid');renderRecords();});
+  $('pauseBtn').addEventListener('click',() => pause());
+  $('resumeBtn').addEventListener('click',beginCountdown);
+  $('leaveBtn').addEventListener('click',() => {phase='playing';finish('fall');});
+  $('againBtn').addEventListener('click',() => {input.value=currentName;start();});
+  $('homeBtn').addEventListener('click',()=>goHome());
+  $('recordBtn').addEventListener('click',() => openBoard());
+  $('resultRecordBtn').addEventListener('click',() => openBoard('result'));
+  $('boardBackBtn').addEventListener('click',() => showPanel(boardReturn));
+  readBoard();spawn(true);updateHud();resize();showPanel('home');
+})();
+</script>
+</body>
+</html>
